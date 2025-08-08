@@ -57,14 +57,15 @@ abstract class HttpClientAdapter {
 /// This class should not be used in regular usages.
 class ResponseBody {
   ResponseBody(
-    this.stream,
+    Stream<Uint8List> stream,
     this.statusCode, {
     this.statusMessage,
     this.isRedirect = false,
     this.redirects,
     void Function()? onClose,
     Map<String, List<String>>? headers,
-  })  : headers = headers ?? {},
+  })  : stream = stream.asBroadcastStream(),
+        headers = headers ?? {},
         _onClose = onClose;
 
   ResponseBody.fromString(
@@ -74,7 +75,8 @@ class ResponseBody {
     this.isRedirect = false,
     void Function()? onClose,
     Map<String, List<String>>? headers,
-  })  : stream = Stream.value(Uint8List.fromList(utf8.encode(text))),
+  })  : stream = Stream.value(Uint8List.fromList(utf8.encode(text)))
+            .asBroadcastStream(),
         headers = headers ?? {},
         _onClose = onClose;
 
@@ -87,7 +89,7 @@ class ResponseBody {
     Map<String, List<String>>? headers,
   })  : stream = Stream.value(
           bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
-        ),
+        ).asBroadcastStream(),
         headers = headers ?? {},
         _onClose = onClose;
 
